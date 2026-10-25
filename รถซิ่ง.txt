@@ -1,0 +1,135 @@
+loadstring(game:HttpGet("https://raw.githubusercontent.com/FujiXDDDDDDDDD1/Fu-Kang-Hub/main/Ui%20Driving%20Empire"))()
+
+local Mercury = loadstring(game:HttpGet("https://raw.githubusercontent.com/FujiXDDDDDDDDD1/Fu-Kang-Hub/main/Ui%20Driving%20Empire"))()
+
+local GUI = Mercury:Create{
+    Name = "Fu Kang Hub",
+    Size = UDim2.fromOffset(550, 350),
+    Theme = Mercury.Themes.Legacy,
+    Link = "https://Loma.com/ควยไวเลส/"
+}
+
+local Tab = GUI:Tab{
+	Name = "Script",
+	Icon = "rbxassetid://8569322835"
+}
+
+-- Anti-Shake Car (ระบบกันส่าย)
+Tab:Toggle{
+	Name = "Anti-Shake Car (กันรถส่าย)",
+	StartingState = false,
+	Description = "ช่วยให้รถนิ่งขึ้น ไม่สะบัดเวลาขับขี่",
+	Callback = function(state)
+		_G.AntiShake = state
+		local LocalPlayer = game:GetService("Players").LocalPlayer
+		
+		game:GetService("RunService").RenderStepped:Connect(function()
+			if _G.AntiShake then
+				local character = LocalPlayer.Character
+				if character and character:FindFirstChild("Humanoid") then
+					local seatPart = character.Humanoid.SeatPart
+					if seatPart and seatPart.Parent then
+						local vehicle = seatPart.Parent
+						local primaryPart = vehicle.PrimaryPart or seatPart
+						if primaryPart and primaryPart:IsA("BasePart") then
+							local vel = primaryPart.RotVelocity
+							primaryPart.RotVelocity = Vector3.new(0, vel.Y, 0)
+						end
+					end
+				end
+			end
+		end)
+	end
+}
+
+-- Instant Brake (เปิด-ปิด) กด S เพื่อหยุดรถทันที
+Tab:Toggle{
+	Name = "Instant Brake (กด S หยุดรถทันที)",
+	StartingState = false,
+	Description = "เปิดใช้งานระบบเบรคฉุกเฉินเมื่อกดปุ่ม S",
+	Callback = function(state)
+		_G.InstantBrakeEnabled = state
+		local UserInputService = game:GetService("UserInputService")
+		local LocalPlayer = game:GetService("Players").LocalPlayer
+		
+		UserInputService.InputBegan:Connect(function(input, gameProcessed)
+			if gameProcessed then return end
+			if _G.InstantBrakeEnabled and input.KeyCode == Enum.KeyCode.S then
+				local character = LocalPlayer.Character
+				if character and character:FindFirstChild("Humanoid") then
+					local seatPart = character.Humanoid.SeatPart
+					if seatPart and seatPart.Parent then
+						local vehicle = seatPart.Parent
+						local primaryPart = vehicle.PrimaryPart or seatPart
+						if primaryPart and primaryPart:IsA("BasePart") then
+							primaryPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+							primaryPart.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+						end
+					end
+				end
+			end
+		end)
+	end
+}
+
+-- Boost Speed Car Toggle (ปรับแก้ใหม่)
+local boostConnection
+Tab:Toggle{
+	Name = "Boost speed Car",
+	StartingState = false,
+	Description = "เปิดเร่งความเร็วเดินหน้า (W)",
+	Callback = function(state)
+		_G.BoostSpeedEnabled = state
+		local UserInputService = game:GetService("UserInputService")
+		local GuiService = game:GetService("GuiService")
+		local LocalPlayer = game:GetService("Players").LocalPlayer
+		
+		-- ยกเลิก Connection เดิมหากมีการสลับเปิด-ปิด
+		if boostConnection then
+			boostConnection:Disconnect()
+			boostConnection = nil
+		end
+		
+		if state then
+			boostConnection = game:GetService("RunService").Stepped:Connect(function()
+				if not _G.BoostSpeedEnabled then return end
+				if GuiService.MenuIsOpen then return end
+				
+				-- ทำงานเฉพาะเมื่อกดปุ่ม W หรือ LeftShift เพื่อเดินหน้าเร็วขึ้น
+				if UserInputService:IsKeyDown(Enum.KeyCode.W) or UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+					local cameraSubject = workspace.CurrentCamera.CameraSubject
+					if cameraSubject and not cameraSubject:IsDescendantOf(LocalPlayer.Character) then
+						cameraSubject:ApplyImpulse(
+							cameraSubject.CFrame.LookVector * Vector3.new(_G.SValue or 50, _G.SValue or 50, _G.SValue or 50)
+						)
+					end
+				end
+			end)
+		end
+	end
+}
+
+GUI:Notification{
+	Title = "Fu Kang Hub",
+	Text = "มาครับ",
+	Duration = 5,
+	Callback = function() end
+}
+
+-- Car Speed Slider
+Tab:Slider{
+	Name = "Car Speed",
+	Default = 50,
+	Min = 0,
+	Max = 500,
+	Callback = function(Value) 
+	    _G.SValue = Value 
+	end
+}
+
+GUI:Credit{
+	Name = "ชื่อคินใช่มั้ย",
+	Description = "Made By กวีลักกี้",
+	V3rm = "link/name",
+	Discord = "เสือนนทการ"
+}
